@@ -1,394 +1,136 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Highlights of Financial series Returns</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<style>
-body {
-    font-family: 'Inter', sans-serif;
-}
-.chart-container {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
-    height: 350px;
-    max-height: 400px;
-}
-@media (min-width: 768px) {
-    .chart-container {
-        height: 400px;
-    }
-}
-.glass-card {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-}
-.stat-box {
-    transition: transform 0.2s ease-in-out;
-}
-.stat-box:hover {
-    transform: translateY(-5px);
-}
-</style>
-</head>
-<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
-<!-- Palette Chosen: Vibrant Professional (Navy #1e3a8a, Coral #f97316, Teal #14b8a6) -->
-<!-- Narrative Plan Summary: 
-Section 1: Introduction to financial stylized facts, setting the context away from Gaussian assumptions. 
-Section 2: Leptokurtosis & Fat Tails. Uses Plotly to compare standard normal distribution with a heavy-tailed financial distribution. 
-Section 3: Volatility Clustering. Uses a Chart.js Line chart to visualize periods of tranquility vs. turbulence in returns over time. 
-Section 4: Asymmetry & Leverage Effect. Uses a Chart.js Bar chart to compare volatility magnitude following negative vs. positive market shocks. -->
-<!-- Visualization Choices Summary: 
-1. Normal vs Financial Distribution -> Relationships/Distributions -> Plotly.js Line/Area -> Best for statistical density functions. (NO SVG) 
-2. Daily Returns Time Series -> Change -> Chart.js Line Chart -> Ideal for sequential time data showing clustering. (NO SVG) 
-3. Volatility by Shock Direction -> Compare -> Chart.js Bar Chart -> Clear categorical comparison of magnitudes. (NO SVG) -->
-<!-- Explicit Confirmation: NEITHER Mermaid JS NOR SVG were used anywhere in the output. Visualizations rely entirely on Canvas (Chart.js/Plotly) and standard HTML/CSS/Unicode. -->
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import { TrendingUp, Activity, AlertTriangle } from "lucide-react";
 
-<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex items-center">
-                <span class="text-2xl font-bold text-[#1e3a8a] tracking-tight">📈 QuantFin<span class="text-[#f97316]">Insights</span></span>
-            </div>
-            <div class="hidden md:flex items-center space-x-8 font-semibold text-sm text-slate-600">
-                <a href="#intro" class="hover:text-[#14b8a6] transition-colors">Introduction</a>
-                <a href="#leptokurtose" class="hover:text-[#14b8a6] transition-colors">Leptokurtose</a>
-                <a href="#clustering" class="hover:text-[#14b8a6] transition-colors">Clustering</a>
-                <a href="#asymetrie" class="hover:text-[#14b8a6] transition-colors">Asymetry</a>
-            </div>
-        </div>
+const returns = Array.from({ length: 200 }, (_, i) => {
+  let vol = 0.5;
+  if (i > 40 && i < 70) vol = 3;
+  if (i > 130 && i < 160) vol = 2.5;
+  const u1 = Math.random();
+  const u2 = Math.random();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return { t: i, r: z * vol };
+});
+
+const leverage = [
+  { name: "Negative Shock", value: 3.2 },
+  { name: "Positive Shock", value: 1.1 }
+];
+
+export default function QuantFinCyberDashboard() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#020617] via-[#020617] to-[#020617] text-slate-100 relative overflow-hidden">
+
+      {/* Animated cyber grid */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(56,189,248,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(56,189,248,0.05)_1px,transparent_1px)] bg-[size:40px_40px]" />
+
+      <main className="relative z-10 max-w-7xl mx-auto px-6 py-16">
+        {/* Header */}
+        <motion.header
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-20"
+        >
+          <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight">
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500">
+              QuantFin Cyber Intelligence
+            </span>
+          </h1>
+          <p className="mt-6 text-xl text-slate-400 max-w-3xl mx-auto">
+            Stylized facts of financial returns visualized through a next‑generation, cyber‑futuristic analytical interface.
+          </p>
+        </motion.header>
+
+        {/* Key stats */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+          {[{
+            icon: AlertTriangle,
+            title: "Fat‑Tail Risk",
+            text: "Extreme events occur far more often than Gaussian theory predicts."
+          }, {
+            icon: Activity,
+            title: "Volatility Clusters",
+            text: "Calm and turbulent regimes appear in persistent temporal clusters."
+          }, {
+            icon: TrendingUp,
+            title: "Asymmetric Response",
+            text: "Negative shocks amplify volatility more than positive ones."
+          }].map((item, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="relative"
+            >
+              <Card className="bg-white/5 backdrop-blur-xl border border-cyan-400/20 rounded-2xl shadow-[0_0_40px_rgba(56,189,248,0.15)]">
+                <CardContent className="p-8">
+                  <item.icon className="w-10 h-10 text-cyan-400 mb-4" />
+                  <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+                  <p className="text-slate-400 text-sm">{item.text}</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </section>
+
+        {/* Volatility clustering */}
+        <section className="mb-24">
+          <motion.h2
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            className="text-3xl font-bold mb-8 text-cyan-300"
+          >
+            Volatility Clustering
+          </motion.h2>
+          <Card className="bg-white/5 backdrop-blur-xl border border-indigo-400/20 rounded-3xl">
+            <CardContent className="p-6 h-[420px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={returns}>
+                  <XAxis dataKey="t" stroke="#64748b" />
+                  <YAxis stroke="#64748b" />
+                  <Tooltip contentStyle={{ backgroundColor: "#020617", border: "1px solid #38bdf8" }} />
+                  <Line
+                    type="monotone"
+                    dataKey="r"
+                    stroke="#38bdf8"
+                    strokeWidth={1.5}
+                    dot={false}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Asymmetry */}
+        <section>
+          <motion.h2
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            className="text-3xl font-bold mb-8 text-fuchsia-400"
+          >
+            Asymmetry & Leverage Effect
+          </motion.h2>
+          <Card className="bg-white/5 backdrop-blur-xl border border-fuchsia-400/20 rounded-3xl">
+            <CardContent className="p-6 h-[360px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={leverage}>
+                  <XAxis dataKey="name" stroke="#64748b" />
+                  <YAxis stroke="#64748b" />
+                  <Tooltip contentStyle={{ backgroundColor: "#020617", border: "1px solid #e879f9" }} />
+                  <Bar dataKey="value" fill="#e879f9" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Footer */}
+        <footer className="mt-24 text-center text-slate-500 text-sm">
+          © 2026 QuantFin Cyber Dashboard — Advanced Financial Intelligence
+        </footer>
+      </main>
     </div>
-</nav>
-
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-
-    <header id="intro" class="text-center py-16 lg:py-24 mb-10">
-        <div class="inline-block p-3 bg-[#e0f2fe] rounded-full mb-4">
-            <span class="text-4xl">📊</span>
-        </div>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#1e3a8a] leading-tight mb-6">
-            Stylized Facts of <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f97316] to-[#14b8a6]">Financial returns</span>
-        </h1>
-        <p class="mt-4 max-w-3xl mx-auto text-xl text-slate-600 leading-relaxed">
-            For decades, traditional finance has assumed that asset returns follow a normal distribution (the bell curve) with constant volatility. Empirical analysis of real markets reveals a very different reality, characterized by extreme and complex behavior.
-        </p>
-    </header>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div class="stat-box glass-card p-6 rounded-2xl shadow-lg border-t-4 border-t-[#14b8a6]">
-            <div class="text-3xl mb-2">⚠️</div>
-            <h3 class="text-lg font-bold text-slate-800 mb-2">Underestimated Risk</h3>
-            <p class="text-sm text-slate-600">Traditional Gaussian models consistently underestimate the probability of major stock market crashes.</p>
-        </div>
-        <div class="stat-box glass-card p-6 rounded-2xl shadow-lg border-t-4 border-t-[#1e3a8a]">
-            <div class="text-3xl mb-2">⏳</div>
-            <h3 class="text-lg font-bold text-slate-800 mb-2">Temporal Dynamics</h3>
-            <p class="text-sm text-slate-600">Volatility is not constant. Markets go through periods of calm followed by violent storms.</p>
-        </div>
-        <div class="stat-box glass-card p-6 rounded-2xl shadow-lg border-t-4 border-t-[#f97316]">
-            <div class="text-3xl mb-2">⚖️</div>
-            <h3 class="text-lg font-bold text-slate-800 mb-2">Asymmetric Reaction</h3>
-            <p class="text-sm text-slate-600">Markets panic faster than they get excited. Downturns cause more anxiety than upturns.</p>
-        </div>
-    </div>
-
-    <section id="leptokurtose" class="mb-24">
-        <div class="flex flex-col lg:flex-row gap-12 items-center">
-            <div class="lg:w-1/3">
-                <span class="text-sm font-bold tracking-wider text-[#14b8a6] uppercase mb-2 block">Fact N°1</span>
-                <h2 class="text-3xl font-bold text-[#1e3a8a] mb-4">Leptokurtosis and Fat Tails</h2>
-                <p class="text-slate-600 mb-6 text-lg leading-relaxed">
-                    The distributions of financial returns are said to be <strong>leptokurtic</strong>. They have a sharper central peak and, more importantly, “fat tails” compared to a normal distribution. 
-                </p>
-                <div class="bg-slate-100 p-5 rounded-xl border border-slate-200">
-                    <p class="text-sm text-slate-700 font-medium">
-                        <span class="text-[#f97316] font-bold">Implication :</span> Extreme events (fluctuations of +/- 5% or more) occur much more frequently than standard theory predicts. A “6-sigma” event—which, according to standard theory, is supposed to occur once every several million years—is regularly observed in the markets.
-                    </p>
-                </div>
-            </div>
-            <div class="lg:w-2/3 w-full glass-card p-4 sm:p-6 rounded-2xl shadow-xl">
-                <div id="plotLeptokurtosis" class="chart-container"></div>
-            </div>
-        </div>
-    </section>
-
-    <section id="clustering" class="mb-24">
-        <div class="glass-card p-8 rounded-3xl shadow-xl bg-gradient-to-br from-white to-slate-50">
-            <div class="text-center mb-10 max-w-4xl mx-auto">
-                <span class="text-sm font-bold tracking-wider text-[#1e3a8a] uppercase mb-2 block">Fact N°2</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-[#1e3a8a] mb-4">Volatility Clustering </h2>
-                <p class="text-slate-600 text-lg leading-relaxed">
-                     “Major changes tend to be followed by major changes, of whatever kind, and minor changes tend to be followed by minor changes.” (Mandelbrot, 1963). Volatility is not randomly distributed; it clusters in temporal groups.
-                </p>
-            </div>
-            
-            <div class="chart-container mb-6">
-                <canvas id="clusteringChart"></canvas>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
-                <div class="flex items-start p-4 bg-white rounded-lg border border-slate-100 shadow-sm">
-                    <div class="text-2xl mr-4 mt-1">🌊</div>
-                    <div>
-                        <h4 class="font-bold text-[#1e3a8a]">Market Regimes</h4>
-                        <p class="text-sm text-slate-600 mt-1">LThe market fluctuates between periods of low volatility (confidence, stable growth) and high volatility (crises, macroeconomic uncertainty).</p>
-                    </div>
-                </div>
-                <div class="flex items-start p-4 bg-white rounded-lg border border-slate-100 shadow-sm">
-                    <div class="text-2xl mr-4 mt-1">🔄</div>
-                    <div>
-                        <h4 class="font-bold text-[#1e3a8a]">Long memory</h4>
-                        <p class="text-sm text-slate-600 mt-1">Although the returns themselves have almost no autocorrelation (directional unpredictability), the absolute value of the returns (volatility) exhibits strong temporal memory.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="asymetrie" class="mb-16">
-        <div class="flex flex-col-reverse lg:flex-row gap-12 items-center">
-            <div class="lg:w-1/2 w-full glass-card p-4 sm:p-6 rounded-2xl shadow-xl">
-                <div class="chart-container">
-                    <canvas id="leverageChart"></canvas>
-                </div>
-            </div>
-            <div class="lg:w-1/2">
-                <span class="text-sm font-bold tracking-wider text-[#f97316] uppercase mb-2 block">Fact N°3</span>
-                <h2 class="text-3xl font-bold text-[#1e3a8a] mb-4">Asymmetry and Leverage</h2>
-                <p class="text-slate-600 mb-6 text-lg leading-relaxed">
-                    Financial markets react differently to good news and bad news. Volatility tends to increase much more significantly following a negative shock (a drop in prices) than following a positive shock of the same magnitude.
-                </p>
-                <ul class="space-y-4">
-                    <li class="flex items-center">
-                        <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-[#f97316]/20 text-[#f97316] rounded-full mr-4 font-bold">1</span>
-                        <p class="text-slate-700"><strong>The leverage hypothesis (Black, 1976) :</strong> A decline in the stock price increases the company's debt-to-equity ratio, making it riskier and increasing the future volatility of its stock.</p>
-                    </li>
-                    <li class="flex items-center">
-                        <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-[#14b8a6]/20 text-[#14b8a6] rounded-full mr-4 font-bold">2</span>
-                        <p class="text-slate-700"><strong>The risk premium hypothesis :</strong> An expected increase in volatility requires a higher risk premium, which leads to an immediate decline in current prices.</p>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-</main>
-
-<footer class="bg-[#0f172a] py-12 border-t-4 border-[#f97316]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-2xl font-bold text-white mb-6">Summary of Models</h2>
-        <p class="text-slate-400 max-w-2xl mx-auto mb-8">
-            Taking these stylized facts into account requires moving beyond simple geometric Brownian motion to more sophisticated models such as GARCH models (for clustering), heavy-tailed distributions (Student, Levy), or stochastic volatility models.
-        </p>
-        <p class="text-slate-500 text-sm mt-8 pt-8 border-t border-slate-800">
-            © 2026 QuantFin Insights. Advanced Financial Analysis.
-        </p>
-    </div>
-</footer>
-
-<script>
-    const processLabel = (label) => {
-        if (label.length <= 16) return label;
-        const words = label.split(' ');
-        const lines = [];
-        let currentLine = '';
-        words.forEach(word => {
-            if ((currentLine + word).length > 16) {
-                if (currentLine.trim() !== '') lines.push(currentLine.trim());
-                currentLine = word + ' ';
-            } else {
-                currentLine += word + ' ';
-            }
-        });
-        if (currentLine.trim() !== '') lines.push(currentLine.trim());
-        return lines;
-    };
-
-    const commonTooltipPlugin = {
-        tooltip: {
-            backgroundColor: 'rgba(15, 23, 42, 0.9)',
-            titleFont: { size: 14, family: 'Inter' },
-            bodyFont: { size: 13, family: 'Inter' },
-            padding: 12,
-            cornerRadius: 8,
-            callbacks: {
-                title: function(tooltipItems) {
-                    const item = tooltipItems[0];
-                    let label = item.chart.data.labels[item.dataIndex];
-                    if (Array.isArray(label)) {
-                        return label.join(' ');
-                    } else {
-                        return label;
-                    }
-                }
-            }
-        }
-    };
-
-    const xValues = [];
-    const yNormal = [];
-    const yHeavy = [];
-    for (let x = -5; x <= 5; x += 0.1) {
-        xValues.push(x);
-        yNormal.push(Math.exp(-0.5 * Math.pow(x, 2)) / Math.sqrt(2 * Math.PI));
-        yHeavy.push(1 / (Math.PI * (1 + Math.pow(x, 2)))); 
-    }
-
-    const traceNormal = {
-        x: xValues,
-        y: yNormal,
-        type: 'scatter',
-        mode: 'lines',
-        name: 'Normal distribution',
-        line: {color: '#14b8a6', width: 3, dash: 'dash'},
-        fill: 'tozeroy',
-        fillcolor: 'rgba(20, 184, 166, 0.1)'
-    };
-
-    const traceHeavy = {
-        x: xValues,
-        y: yHeavy,
-        type: 'scatter',
-        mode: 'lines',
-        name: 'Financial Returns',
-        line: {color: '#1e3a8a', width: 4},
-        fill: 'tozeroy',
-        fillcolor: 'rgba(30, 58, 138, 0.2)'
-    };
-
-    const layoutPlotly = {
-        autosize: true,
-        margin: { l: 40, r: 20, t: 30, b: 40 },
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        xaxis: { 
-            title: 'Écart-type (σ)',
-            showgrid: true,
-            gridcolor: '#e2e8f0',
-            zerolinecolor: '#cbd5e1'
-        },
-        yaxis: { 
-            title: 'Densité de probabilité',
-            showgrid: true,
-            gridcolor: '#e2e8f0',
-            zerolinecolor: '#cbd5e1'
-        },
-        legend: {
-            orientation: 'h',
-            y: 1.1,
-            x: 0.5,
-            xanchor: 'center'
-        },
-        hovermode: 'x unified'
-    };
-
-    Plotly.newPlot('plotLeptokurtosis', [traceNormal, traceHeavy], layoutPlotly, {displayModeBar: false, responsive: true});
-
-    const timeSteps = Array.from({length: 200}, (_, i) => i);
-    const returns = [];
-    for(let i=0; i<200; i++) {
-        let vol = 0.5; 
-        if (i > 40 && i < 70) vol = 3.0; 
-        if (i > 130 && i < 160) vol = 2.5; 
-        
-        let u1 = Math.random();
-        let u2 = Math.random();
-        let z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
-        returns.push(z * vol);
-    }
-
-    const ctxClustering = document.getElementById('clusteringChart').getContext('2d');
-    new Chart(ctxClustering, {
-        type: 'line',
-        data: {
-            labels: timeSteps.map(t => 'Day ' + t),
-            datasets: [{
-                label: 'Simulated Daily Returns (%)',
-                data: returns,
-                borderColor: '#1e3a8a',
-                borderWidth: 1.5,
-                pointRadius: 0,
-                tension: 0.2,
-                fill: true,
-                backgroundColor: 'rgba(30, 58, 138, 0.05)'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: {
-                intersect: false,
-                mode: 'index',
-            },
-            plugins: {
-                ...commonTooltipPlugin,
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    title: { display: true, text: 'Return (%)', font: {family: 'Inter'} },
-                    grid: { color: '#f1f5f9' }
-                },
-                x: {
-                    title: { display: true, text: 'Time', font: {family: 'Inter'} },
-                    grid: { display: false },
-                    ticks: { maxTicksLimit: 10 }
-                }
-            }
-        }
-    });
-
-    const rawLabelsBar = ["Severe Negative Shock (Price Drop)", "Severe Positive Shock (Rising Prices)"];
-    const processedLabelsBar = rawLabelsBar.map(processLabel);
-
-    const ctxLeverage = document.getElementById('leverageChart').getContext('2d');
-    new Chart(ctxLeverage, {
-        type: 'bar',
-        data: {
-            labels: processedLabelsBar,
-            datasets: [{
-                label: 'Average Increase in Volatility at T+1',
-                data: [3.2, 1.1],
-                backgroundColor: [
-                    'rgba(249, 115, 22, 0.8)', 
-                    'rgba(20, 184, 166, 0.8)'  
-                ],
-                borderColor: [
-                    '#f97316',
-                    '#14b8a6'
-                ],
-                borderWidth: 2,
-                borderRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                ...commonTooltipPlugin,
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: { display: true, text: 'Impact on Volatility (Factor)', font: {family: 'Inter', weight: 'bold'} },
-                    grid: { color: '#f1f5f9' }
-                },
-                x: {
-                    grid: { display: false },
-                    ticks: { font: {family: 'Inter', size: 12} }
-                }
-            }
-        }
-    });
-</script>
-</body>
-</html>
+  );
+}
